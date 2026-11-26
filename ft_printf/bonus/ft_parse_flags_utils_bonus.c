@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ft_parse_flags_utils_bonus.c                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: lucerque <lucerque@student.42lisboa.com>   +#+  +:+       +#+        */
+/*   By: lucerque <lucerque@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 14:19:24 by lucerque          #+#    #+#             */
-/*   Updated: 2026/11/19 14:50:22 by lucerque         ###   ########.fr       */
+/*   Updated: 2026/11/26 12:26:56 by lucerque         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,28 +43,31 @@ void	ft_parse_flag_chars(const char **format, t_flag *flags)
 
 int	ft_parse_number(const char **format, int *number)
 {
+	int				num;
 	int				digit;
 	unsigned char	c;
 
+	num = 0;
 	c = (unsigned char)**format;
 	while (ft_isdigit(c))
 	{
 		digit = c - '0';
-		if (*number > (INT_MAX - digit) / 10)
+		if (num > (INT_MAX - digit) / 10)
 			return (-1);
-		*number = *number * 10 + digit;
+		num = num * 10 + digit;
 		(*format)++;
 		c = (unsigned char)**format;
 	}
+	*number = num;
 	return (0);
 }
 
-void	ft_normalize_flags(t_flag *flags, char conversion)
+void	ft_normalize_flags(t_flag *flags)
 {
 	if (flags->minus)
 		flags->zero = 0;
 	if (flags->plus)
 		flags->space = 0;
-	if (flags->precision >= 0 && ft_strchr(INTEGER_CONVERSIONS, conversion))
+	if (flags->precision >= 0)
 		flags->zero = 0;
 }

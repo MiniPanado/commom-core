@@ -5,73 +5,92 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: lucerque <lucerque@student.42lisboa.com>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/20 14:34:42 by lucerque          #+#    #+#             */
-/*   Updated: 2026/11/20 20:09:16 by lucerque         ###   ########.fr       */
+/*   Created: 2026/11/23 22:23:15 by lucerque          #+#    #+#             */
+/*   Updated: 2026/11/25 00:42:13 by lucerque         ###   ########.fr       */
 /*                                                                            */
-/* ************************************************************************* */
+/* ************************************************************************** */
 
 #include "ft_printf_bonus.h"
 
+const char	*ft_get_prefix(char conversion, uintmax_t num, int negative,
+		t_flag *flags)
+{
+	if (conversion == 'd' || conversion == 'i')
+	{
+		if (negative)
+			return ("-");
+		if (flags->plus)
+			return ("+");
+		if (flags->space)
+			return (" ");
+	}
+	if (conversion == 'x' && flags->hash && num != 0)
+		return ("0x");
+	if (conversion == 'X' && flags->hash && num != 0)
+		return ("0X");
+	if (conversion == 'p' && flags->plus)
+		return ("+0x");
+	if (conversion == 'p' && flags->space)
+		return (" 0x");
+	if (conversion == 'p')
+		return ("0x");
+	return ("");
+}
+
 int	ft_print_int_bonus(va_list *args, t_flag *flags)
 {
-	long long	num;
-	char		pad;
-	char		prefix;
+	int			num;
+	uintmax_t	magnitude;
+	const char	*prefix;
 
 	num = va_arg(*args, int);
-	prefix = '\0';
+	prefix = ft_get_prefix('d', 0, num < 0, flags);
+	magnitude = (uintmax_t)num;
 	if (num < 0)
-	{
-		num = -num;
-		prefix = '-';
-	}
-	else if (flags->space)
-		prefix = ' ';
-	else if (flags->plus)
-		prefix = '+';
-	pad = ' ';
-	if (flags->zero)
-		pad = '0';
-	return ();
+		magnitude = -magnitude;
+	return (ft_put_number(magnitude, BASE_DEC, prefix, flags));
 }
 
 int	ft_print_uint_bonus(va_list *args, t_flag *flags)
 {
-	return ((int)ft_put_ulong_base(va_arg(*args, unsigned int), BASE_DEC));
-}
+	unsigned int	num;
+	const char		*prefix;
 
-int	ft_print_hex_lower_bonus(va_list *args, t_flag *flags)
-{
-	return ((int)ft_put_ulong_base(va_arg(*args, unsigned int),
-			BASE_HEX_LOWER));
+	num = va_arg(*args, unsigned int);
+	prefix = ft_get_prefix('u', num, 0, flags);
+	return (ft_put_number(num, BASE_DEC, prefix, flags));
 }
 
 int	ft_print_hex_bonus(va_list *args, t_flag *flags, int is_upper)
 {
-	const char	*base = BASE_HEX_LOWER;
+	unsigned int	num;
+	const char		*prefix;
+	const char		*base;
 
+	num = va_arg(*args, unsigned int);
 	if (is_upper)
+	{
+		prefix = ft_get_prefix('X', num, 0, flags);
 		base = BASE_HEX_UPPER;
-	return ((int)ft_put_ulong_base(va_arg(*args, unsigned int), base));
+	}
+	else
+	{
+		prefix = ft_get_prefix('x', num, 0, flags);
+		base = BASE_HEX_LOWER;
+	}
+	return (ft_put_number(num, base, prefix, flags));
 }
 
 int	ft_print_pointer_bonus(va_list *args, t_flag *flags)
 {
-	const void	*ptr = va_arg(*args, void *);
-	ssize_t		ret;
+	void		*ptr;
+	uintmax_t	address;
+	const char	*prefix;
 
+	ptr = va_arg(*args, void *);
 	if (!ptr)
-	{
-		ret = write(STDOUT_FILENO, PF_NULL_PTR, 5);
-		if (ret < 5)
-			return (-1);
-		return (ret);
-	}
-	ret = write(STDOUT_FILENO, "0x", 2);
-	if (ret < 2)
-		return (-1);
-	ret = (int)ft_put_ulong_base((uintptr_t)ptr, BASE_HEX_LOWER);
-	if (ret < 0)
-		return (-1);
-	return (ret + 2);
+		return (ft_print_padded(PF_NULL_PTR, ft_strlen(PF_NULL_PTR), flags));
+	address = (uintmax_t)(uintptr_t)ptr;
+	prefix = ft_get_prefix('p', address, 0, flags);
+	return (ft_put_number(address, BASE_HEX_LOWER, prefix, flags));
 }

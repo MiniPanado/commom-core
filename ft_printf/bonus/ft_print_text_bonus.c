@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ft_print_text_bonus.c                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: lucerque <lucerque@student.42lisboa.com>   +#+  +:+       +#+        */
+/*   By: lucerque <lucerque@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 14:51:01 by lucerque          #+#    #+#             */
-/*   Updated: 2026/11/20 08:41:40 by lucerque         ###   ########.fr       */
+/*   Updated: 2026/11/26 13:35:40 by lucerque         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,21 +28,7 @@ static int	ft_write_all(const char *buffer, size_t length)
 	return (0);
 }
 
-static int	ft_apply_padding(char padding_char, int padding_size)
-{
-	int	chars_written;
-
-	chars_written = 0;
-	while (chars_written < padding_size)
-	{
-		if (ft_write_all(&padding_char, 1) < 0)
-			return (-1);
-		chars_written++;
-	}
-	return (chars_written);
-}
-
-static int	ft_print_padded(const char *content, size_t content_length,
+int	ft_print_padded(const char *content, size_t content_length,
 		t_flag *flags)
 {
 	int	padding_size;
@@ -82,15 +68,23 @@ int	ft_print_char_bonus(va_list *args, t_flag *flags)
 int	ft_print_string_bonus(va_list *args, t_flag *flags)
 {
 	const char	*str;
-	size_t		len;
+	size_t		max_len;
 
 	str = va_arg(*args, const char *);
-	if (!str && flags->precision < 6)
+	if (!str && flags->precision >= 0
+		&& (size_t)flags->precision < ft_strlen(PF_NULL_STR))
 		str = "";
 	else if (!str)
 		str = PF_NULL_STR;
-	len = ft_strlen(str);
-	if (flags->precision >= 0 && (size_t)flags->precision < len)
-		len = (size_t)flags->precision;
-	return (ft_print_padded(str, len, flags));
+	max_len = SIZE_MAX;
+	if (flags->precision >= 0)
+		max_len = (size_t)flags->precision;
+	return (ft_print_padded(str, ft_strnlen(str, max_len), flags));
+}
+
+int	ft_print_percent_bonus(void)
+{
+	if (write(STDOUT_FILENO, "%", 1) != 1)
+		return (-1);
+	return (1);
 }

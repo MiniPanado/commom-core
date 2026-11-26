@@ -38,27 +38,18 @@ MAGENTA                 = \033[35m
 
 MANDATORY_FILES :=
 MANDATORY_FILES += ft_printf.c
+MANDATORY_FILES += ft_printf_utils.c
 MANDATORY_FILES += ft_print_text.c
 MANDATORY_FILES += ft_print_num.c
-MANDATORY_FILES += ft_utils.c
 
 BONUS_FILES :=
 BONUS_FILES += ft_printf_bonus.c
+BONUS_FILES += ft_printf_utils_bonus.c
+BONUS_FILES += ft_print_text_bonus.c
+BONUS_FILES += ft_print_num_bonus.c
+BONUS_FILES += ft_print_num_utils_bonus.c
 BONUS_FILES += ft_parse_flags_bonus.c
-BONUS_FILES += ft_handle_conversion_bonus.c
-BONUS_FILES += ft_print_char_bonus.c
-BONUS_FILES += ft_print_string_bonus.c
-BONUS_FILES += ft_print_pointer_bonus.c
-BONUS_FILES += ft_print_int_bonus.c
-BONUS_FILES += ft_print_uint_bonus.c
-BONUS_FILES += ft_print_hex_bonus.c
-BONUS_FILES += ft_print_percent_bonus.c
-BONUS_FILES += ft_assemble_bonus.c
-BONUS_FILES += ft_finalize_conv_bonus.c
-BONUS_FILES += ft_printf_precision_bonus.c
-BONUS_FILES += ft_zero_padding_applies_bonus.c
-BONUS_FILES += ft_utils_bonus.c
-BONUS_FILES += ft_utils2_bonus.c
+BONUS_FILES += ft_parse_flags_utils_bonus.c
 
 # ─────────────────────────────────────────────
 # Build mode (mandatory, bonus, debug, sanitize)
