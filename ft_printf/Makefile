@@ -1,8 +1,8 @@
+
 NAME                    = libftprintf.a
 
 CC                      = cc
 CFLAGS                  = -Wall -Wextra -Werror
-CPPFLAGS                = -MMD -MP
 
 AR                      = ar rcs
 CP                      = cp
@@ -16,24 +16,13 @@ BONUS_DIR               = bonus
 OBJS_DIR                = objs
 
 LIBFT                   = $(LIBFT_DIR)/libft.a
-MODE_FILE               = $(OBJS_DIR)/.mode
 
-MANDATORY_HEADER        = ft_printf.h
-BONUS_HEADER            = ft_printf_bonus.h
-
-DEBUG_FLAGS             = -g3
-SANITIZE_FLAGS          = -fsanitize=address,undefined -fno-omit-frame-pointer
-
-RESET                   = \033[0m
-BOLD                    = \033[1m
-RED                     = \033[31m
-GREEN                   = \033[32m
-YELLOW                  = \033[33m
-CYAN                    = \033[36m
-MAGENTA                 = \033[35m
+MANDATORY_HEADER        = $(MANDATORY_DIR)/ft_printf.h
+BONUS_HEADER            = $(BONUS_DIR)/ft_printf_bonus.h
+LIBFT_HEADER            = $(LIBFT_DIR)/libft.h
 
 # ─────────────────────────────────────────────
-# Source files (one per line: add or remove a line, nothing else)
+# Source files
 # ─────────────────────────────────────────────
 
 MANDATORY_FILES :=
@@ -53,39 +42,16 @@ BONUS_FILES += ft_parse_flags_bonus.c
 BONUS_FILES += ft_parse_flags_utils_bonus.c
 
 # ─────────────────────────────────────────────
-# Build mode (mandatory, bonus, debug, sanitize)
-# Set from the command line by the rules below, never edit by hand.
+# Objects
 # ─────────────────────────────────────────────
 
-MODE                    = mandatory
-V                       = 0
+MANDATORY_OBJS = $(addprefix $(OBJS_DIR)/$(MANDATORY_DIR)/, \
+	$(MANDATORY_FILES:.c=.o))
 
-ifeq ($(V),1)
-    Q =
-else
-    Q = @
-endif
+BONUS_OBJS = $(addprefix $(OBJS_DIR)/$(BONUS_DIR)/, \
+	$(BONUS_FILES:.c=.o))
 
-ifeq ($(MODE),bonus)
-    SRC_DIR   = $(BONUS_DIR)
-    SRC_FILES = $(BONUS_FILES)
-else
-    SRC_DIR   = $(MANDATORY_DIR)
-    SRC_FILES = $(MANDATORY_FILES)
-endif
-
-ifeq ($(MODE),debug)
-    CFLAGS += $(DEBUG_FLAGS)
-endif
-
-ifeq ($(MODE),sanitize)
-    CFLAGS += $(SANITIZE_FLAGS)
-endif
-
-BUILD_DIR               = $(OBJS_DIR)/$(MODE)
-SRCS                    = $(addprefix $(SRC_DIR)/,$(SRC_FILES))
-OBJS                    = $(SRCS:$(SRC_DIR)/%.c=$(BUILD_DIR)/%.o)
-DEPS                    = $(OBJS:.o=.d)
+INCLUDES = -I$(LIBFT_DIR)
 
 # ─────────────────────────────────────────────
 # Main
@@ -93,147 +59,66 @@ DEPS                    = $(OBJS:.o=.d)
 
 all: $(NAME)
 
-$(NAME): $(LIBFT) $(OBJS) $(MODE_FILE)
-	@$(CP) $(LIBFT) $(NAME)
-	@$(AR) $(NAME) $(OBJS)
-	@printf "$(GREEN)$(BOLD)[ OK ]$(RESET) $(MODE) $(NAME) built successfully!\n"
+$(NAME): $(LIBFT) $(MANDATORY_OBJS)
+	$(CP) $(LIBFT) $(NAME)
+	$(AR) $(NAME) $(MANDATORY_OBJS)
+	@echo "Mandatory $(NAME) built successfully!"
 
-bonus:
-	@$(MAKE) --no-print-directory MODE=bonus $(NAME)
-
-debug:
-	@$(MAKE) --no-print-directory MODE=debug $(NAME)
-
-sanitize:
-	@$(MAKE) --no-print-directory MODE=sanitize $(NAME)
+bonus: $(LIBFT) $(BONUS_OBJS)
+	$(CP) $(LIBFT) $(NAME)
+	$(AR) $(NAME) $(BONUS_OBJS)
+	@echo "Bonus $(NAME) built successfully!"
 
 # ─────────────────────────────────────────────
 # Libft
 # ─────────────────────────────────────────────
 
-$(LIBFT): FORCE
-	@$(MAKE) -C $(LIBFT_DIR) --no-print-directory
+$(LIBFT):
+	$(MAKE) -C $(LIBFT_DIR)
 
 # ─────────────────────────────────────────────
-# Mode tracking (rewritten only when the mode changes)
+# Compilation
 # ─────────────────────────────────────────────
 
-$(MODE_FILE): FORCE
-	@$(MKDIR) $(OBJS_DIR)
-	@echo "$(MODE)" | cmp -s - $@ || echo "$(MODE)" > $@
+$(OBJS_DIR)/$(MANDATORY_DIR)/%.o: $(MANDATORY_DIR)/%.c \
+	$(MANDATORY_HEADER) $(LIBFT_HEADER)
+	$(MKDIR) $(dir $@)
+	$(CC) $(CFLAGS) $(INCLUDES) -I$(MANDATORY_DIR) -c $< -o $@
 
-FORCE:
-
-# ─────────────────────────────────────────────
-# Objects
-# ─────────────────────────────────────────────
-
-$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
-	@$(MKDIR) $(dir $@)
-	@printf "$(CYAN)[CC %-9s]$(RESET) %-42s" "$(MODE)" "$<"
-	$(Q)$(CC) $(CFLAGS) $(CPPFLAGS) -I$(SRC_DIR) -I$(LIBFT_DIR) -c $< -o $@
-	@printf "$(GREEN)OK$(RESET)\n"
-
-# ─────────────────────────────────────────────
-# Project checks
-# ─────────────────────────────────────────────
-
-check:
-	@printf "\n$(BOLD)$(CYAN)Checking project files...$(RESET)\n\n"
-	@status=0; \
-	for file in $(LIBFT_DIR)/Makefile $(LIBFT_DIR)/libft.h \
-		$(MANDATORY_DIR)/$(MANDATORY_HEADER) \
-		$(BONUS_DIR)/$(BONUS_HEADER) \
-		$(addprefix $(MANDATORY_DIR)/,$(MANDATORY_FILES)) \
-		$(addprefix $(BONUS_DIR)/,$(BONUS_FILES)); do \
-		if [ -f "$$file" ]; then \
-			printf "$(GREEN)[ OK ]$(RESET) %s\n" "$$file"; \
-		else \
-			printf "$(RED)[FAIL]$(RESET) missing %s\n" "$$file"; \
-			status=1; \
-		fi; \
-	done; \
-	if [ $$status -eq 0 ]; then \
-		printf "\n$(GREEN)$(BOLD)Project structure looks good ✓$(RESET)\n\n"; \
-	fi; \
-	exit $$status
-
-# ─────────────────────────────────────────────
-# Norminette
-# ─────────────────────────────────────────────
-
-norm:
-	@if command -v norminette >/dev/null 2>&1; then \
-		printf "$(CYAN)Running Norminette...$(RESET)\n\n"; \
-		norminette -R CheckForbiddenSourceHeader; \
-	else \
-		printf "$(YELLOW)[WARN]$(RESET) Norminette is not installed.\n"; \
-	fi
-
-# ─────────────────────────────────────────────
-# Information
-# ─────────────────────────────────────────────
-
-info:
-	@printf "\n$(BOLD)$(CYAN)╔══════════════════════════════════════════╗$(RESET)\n"
-	@printf "$(BOLD)$(CYAN)║          ft_printf BUILD INFO            ║$(RESET)\n"
-	@printf "$(BOLD)$(CYAN)╚══════════════════════════════════════════╝$(RESET)\n\n"
-	@printf "$(BOLD)%-20s$(RESET) %s\n" "Name:" "$(NAME)"
-	@printf "$(BOLD)%-20s$(RESET) %s\n" "Compiler:" "$(CC)"
-	@printf "$(BOLD)%-20s$(RESET) %s\n" "Flags:" "$(CFLAGS)"
-	@printf "$(BOLD)%-20s$(RESET) %s\n" "Mandatory header:" "$(MANDATORY_HEADER)"
-	@printf "$(BOLD)%-20s$(RESET) %s\n" "Bonus header:" "$(BONUS_HEADER)"
-	@printf "$(BOLD)%-20s$(RESET) %s\n" "Mandatory files:" "$(words $(MANDATORY_FILES))"
-	@printf "$(BOLD)%-20s$(RESET) %s\n" "Bonus files:" "$(words $(BONUS_FILES))"
-	@printf "$(BOLD)%-20s$(RESET) %s\n" "Libft directory:" "$(LIBFT_DIR)"
-	@printf "$(BOLD)%-20s$(RESET) %s\n\n" "Object directory:" "$(OBJS_DIR)"
+$(OBJS_DIR)/$(BONUS_DIR)/%.o: $(BONUS_DIR)/%.c \
+	$(BONUS_HEADER) $(LIBFT_HEADER)
+	$(MKDIR) $(dir $@)
+	$(CC) $(CFLAGS) $(INCLUDES) -I$(BONUS_DIR) -c $< -o $@
 
 # ─────────────────────────────────────────────
 # Cleaning
 # ─────────────────────────────────────────────
 
 clean:
-	@$(MAKE) -C $(LIBFT_DIR) clean --no-print-directory
-	@$(RMDIR) $(OBJS_DIR)
-	@printf "$(YELLOW)[CLEAN]$(RESET) objects and dependencies removed\n"
+	$(MAKE) -C $(LIBFT_DIR) clean
+	$(RMDIR) $(OBJS_DIR)
 
 fclean: clean
-	@$(MAKE) -C $(LIBFT_DIR) fclean --no-print-directory
-	@$(RM) $(NAME)
-	@printf "$(YELLOW)[FCLEAN]$(RESET) $(NAME) removed\n"
+	$(MAKE) -C $(LIBFT_DIR) fclean
+	$(RM) $(NAME)
 
 re: fclean
-	@$(MAKE) --no-print-directory all
+	$(MAKE) all
 
 rebonus: fclean
-	@$(MAKE) --no-print-directory bonus
+	$(MAKE) bonus
 
 # ─────────────────────────────────────────────
-# Help
+# Information
 # ─────────────────────────────────────────────
 
-help:
-	@printf "\n$(BOLD)$(CYAN)╔══════════════════════════════════════════╗$(RESET)\n"
-	@printf "$(BOLD)$(CYAN)║          ft_printf MAKE HELP             ║$(RESET)\n"
-	@printf "$(BOLD)$(CYAN)╚══════════════════════════════════════════╝$(RESET)\n\n"
-	@printf "  $(GREEN)make$(RESET)               Build mandatory\n"
-	@printf "  $(GREEN)make bonus$(RESET)         Build bonus\n"
-	@printf "  $(GREEN)make debug$(RESET)         Debug build (-g3)\n"
-	@printf "  $(GREEN)make sanitize$(RESET)      Address/UB sanitizer build\n"
-	@printf "  $(GREEN)make check$(RESET)         Check project structure\n"
-	@printf "  $(GREEN)make norm$(RESET)          Run Norminette\n"
-	@printf "  $(GREEN)make info$(RESET)          Show build information\n"
-	@printf "  $(GREEN)make clean$(RESET)         Remove objects/dependencies\n"
-	@printf "  $(GREEN)make fclean$(RESET)        Remove objects + library\n"
-	@printf "  $(GREEN)make re$(RESET)            Rebuild mandatory\n"
-	@printf "  $(GREEN)make rebonus$(RESET)       Rebuild bonus\n"
-	@printf "  $(GREEN)make V=1 <rule>$(RESET)    Show the full compiler commands\n"
-	@printf "  $(GREEN)make help$(RESET)          Show this help\n\n"
+info:
+	@echo "Library:           $(NAME)"
+	@echo "Compiler:          $(CC)"
+	@echo "Flags:             $(CFLAGS)"
+	@echo "Mandatory files:   $(words $(MANDATORY_FILES))"
+	@echo "Bonus files:       $(words $(BONUS_FILES))"
+	@echo "Libft directory:   $(LIBFT_DIR)"
+	@echo "Objects directory: $(OBJS_DIR)"
 
-# ─────────────────────────────────────────────
-# Dependencies
-# ─────────────────────────────────────────────
-
--include $(DEPS)
-
-.PHONY: all bonus debug sanitize check norm info clean fclean re rebonus help FORCE
+.PHONY: all bonus clean fclean re rebonus info
