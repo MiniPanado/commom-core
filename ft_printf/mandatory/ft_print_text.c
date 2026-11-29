@@ -12,34 +12,29 @@
 
 #include "ft_printf.h"
 
-int	ft_print_char(va_list *args)
+int	ft_print_char(va_list *args, char spec)
 {
 	char	c;
 
+	(void)spec;
 	c = (char)va_arg(*args, int);
-	if (write(STDOUT_FILENO, &c, 1) != 1)
-		return (-1);
-	return (1);
+	return (ft_write_all(&c, 1));
 }
 
-int	ft_print_string(va_list *args)
+int	ft_print_string(va_list *args, char spec)
 {
 	const char	*str;
-	size_t		len;
 
+	(void)spec;
 	str = va_arg(*args, const char *);
 	if (!str)
 		str = PF_NULL_STR;
-	len = ft_strlen(str);
-	if (write(STDOUT_FILENO, str, len) != (ssize_t)len)
-		return (-1);
-	return ((int)len);
+	return (ft_write_all(str, ft_strlen(str)));
 }
 
-int	ft_print_percent(va_list *args)
+int	ft_print_percent(va_list *args, char spec)
 {
 	(void)args;
-	if (write(STDOUT_FILENO, "%", 1) != 1)
-		return (-1);
-	return (1);
+	(void)spec;
+	return (ft_write_all("%", 1));
 }

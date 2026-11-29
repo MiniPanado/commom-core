@@ -6,7 +6,7 @@
 /*   By: lucerque <lucerque@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/18 14:01:55 by lucerque          #+#    #+#             */
-/*   Updated: 2026/11/26 12:22:41 by lucerque         ###   ########.fr       */
+/*   Updated: 2026/11/28 02:46:14 by lucerque         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,7 +47,7 @@ static int	ft_parse_precision(const char **format, t_flag *flags,
 	return (0);
 }
 
-int	parse_flags(const char **format, t_flag *flags, va_list *args)
+int	ft_parse_flags(const char **format, t_flag *flags, va_list *args)
 {
 	ft_init_flags(flags);
 	ft_parse_flag_chars(format, flags);

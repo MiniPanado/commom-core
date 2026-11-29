@@ -55,36 +55,41 @@ static int	ft_put_digits(uintmax_t num, const char *base,
 		if (ft_put_digits(num / base_len, base, digits - 1) < 0)
 			return (-1);
 	}
-	if (write(STDOUT_FILENO, &base[num % base_len], 1) != 1)
+	if (ft_write_all(&base[num % base_len], 1) < 0)
 		return (-1);
 	return (digits);
+}
+
+static int	ft_number_layout(t_layout *layout, t_flag *flags)
+{
+	layout->zeros = ft_number_zeros(layout->digits, layout->prefix_len, flags);
+	if (layout->zeros > INT_MAX - layout->prefix_len - layout->digits)
+		return (-1);
+	layout->spaces = flags->width - layout->prefix_len - layout->zeros
+		- layout->digits;
+	if (layout->spaces < 0)
+		layout->spaces = 0;
+	return (0);
 }
 
 int	ft_put_number(uintmax_t num, const char *base,
 		const char *prefix, t_flag *flags)
 {
-	int	digits;
-	int	zeros;
-	int	spaces;
-	int	prefix_len;
+	t_layout	layout;
 
-	digits = ft_number_digits(num, base, flags);
-	prefix_len = (int)ft_strlen(prefix);
-	zeros = ft_number_zeros(digits, prefix_len, flags);
-	if (zeros > INT_MAX - prefix_len - digits)
+	layout.digits = ft_number_digits(num, base, flags);
+	layout.prefix_len = (int)ft_strlen(prefix);
+	if (ft_number_layout(&layout, flags) < 0)
 		return (-1);
-	spaces = flags->width - prefix_len - zeros - digits;
-	if (spaces < 0)
-		spaces = 0;
-	if (!flags->minus && ft_apply_padding(' ', spaces) < 0)
+	if (!flags->minus && ft_apply_padding(' ', layout.spaces) < 0)
 		return (-1);
-	if (write(STDOUT_FILENO, prefix, prefix_len) != prefix_len)
+	if (ft_write_all(prefix, (size_t)layout.prefix_len) < 0)
 		return (-1);
-	if (ft_apply_padding('0', zeros) < 0)
+	if (ft_apply_padding('0', layout.zeros) < 0)
 		return (-1);
-	if (ft_put_digits(num, base, digits) < 0)
+	if (ft_put_digits(num, base, layout.digits) < 0)
 		return (-1);
-	if (flags->minus && ft_apply_padding(' ', spaces) < 0)
+	if (flags->minus && ft_apply_padding(' ', layout.spaces) < 0)
 		return (-1);
-	return (spaces + prefix_len + zeros + digits);
+	return (layout.spaces + layout.prefix_len + layout.zeros + layout.digits);
 }

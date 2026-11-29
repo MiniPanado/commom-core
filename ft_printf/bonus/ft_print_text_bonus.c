@@ -12,22 +12,6 @@
 
 #include "ft_printf_bonus.h"
 
-static int	ft_write_all(const char *buffer, size_t length)
-{
-	size_t	offset;
-	ssize_t	bytes_written;
-
-	offset = 0;
-	while (offset < length)
-	{
-		bytes_written = write(STDOUT_FILENO, buffer + offset, length - offset);
-		if (bytes_written <= 0)
-			return (-1);
-		offset += (size_t)bytes_written;
-	}
-	return (0);
-}
-
 int	ft_print_padded(const char *content, size_t content_length,
 		t_flag *flags)
 {
@@ -57,19 +41,21 @@ int	ft_print_padded(const char *content, size_t content_length,
 	return (total_chars);
 }
 
-int	ft_print_char_bonus(va_list *args, t_flag *flags)
+int	ft_print_char_bonus(va_list *args, t_flag *flags, char spec)
 {
 	char	c;
 
+	(void)spec;
 	c = (char)va_arg(*args, int);
 	return (ft_print_padded(&c, 1, flags));
 }
 
-int	ft_print_string_bonus(va_list *args, t_flag *flags)
+int	ft_print_string_bonus(va_list *args, t_flag *flags, char spec)
 {
 	const char	*str;
 	size_t		max_len;
 
+	(void)spec;
 	str = va_arg(*args, const char *);
 	if (!str && flags->precision >= 0
 		&& (size_t)flags->precision < ft_strlen(PF_NULL_STR))
@@ -82,9 +68,10 @@ int	ft_print_string_bonus(va_list *args, t_flag *flags)
 	return (ft_print_padded(str, ft_strnlen(str, max_len), flags));
 }
 
-int	ft_print_percent_bonus(void)
+int	ft_print_percent_bonus(va_list *args, t_flag *flags, char spec)
 {
-	if (write(STDOUT_FILENO, "%", 1) != 1)
-		return (-1);
-	return (1);
+	(void)args;
+	(void)flags;
+	(void)spec;
+	return (ft_write_all("%", 1));
 }

@@ -12,76 +12,45 @@
 
 #include "ft_printf_bonus.h"
 
-const char	*ft_get_prefix(char conversion, uintmax_t num, int negative,
-		t_flag *flags)
-{
-	if (conversion == 'd' || conversion == 'i')
-	{
-		if (negative)
-			return ("-");
-		if (flags->plus)
-			return ("+");
-		if (flags->space)
-			return (" ");
-	}
-	if (conversion == 'x' && flags->hash && num != 0)
-		return ("0x");
-	if (conversion == 'X' && flags->hash && num != 0)
-		return ("0X");
-	if (conversion == 'p' && flags->plus)
-		return ("+0x");
-	if (conversion == 'p' && flags->space)
-		return (" 0x");
-	if (conversion == 'p')
-		return ("0x");
-	return ("");
-}
-
-int	ft_print_int_bonus(va_list *args, t_flag *flags)
+int	ft_print_int_bonus(va_list *args, t_flag *flags, char spec)
 {
 	int			num;
 	uintmax_t	magnitude;
 	const char	*prefix;
 
 	num = va_arg(*args, int);
-	prefix = ft_get_prefix('d', 0, num < 0, flags);
+	prefix = ft_get_prefix(spec, 0, num < 0, flags);
 	magnitude = (uintmax_t)num;
 	if (num < 0)
 		magnitude = -magnitude;
 	return (ft_put_number(magnitude, BASE_DEC, prefix, flags));
 }
 
-int	ft_print_uint_bonus(va_list *args, t_flag *flags)
+int	ft_print_uint_bonus(va_list *args, t_flag *flags, char spec)
 {
 	unsigned int	num;
 	const char		*prefix;
 
 	num = va_arg(*args, unsigned int);
-	prefix = ft_get_prefix('u', num, 0, flags);
+	prefix = ft_get_prefix(spec, num, 0, flags);
 	return (ft_put_number(num, BASE_DEC, prefix, flags));
 }
 
-int	ft_print_hex_bonus(va_list *args, t_flag *flags, int is_upper)
+int	ft_print_hex_bonus(va_list *args, t_flag *flags, char spec)
 {
 	unsigned int	num;
 	const char		*prefix;
 	const char		*base;
 
 	num = va_arg(*args, unsigned int);
-	if (is_upper)
-	{
-		prefix = ft_get_prefix('X', num, 0, flags);
+	prefix = ft_get_prefix(spec, num, 0, flags);
+	base = BASE_HEX_LOWER;
+	if (spec == 'X')
 		base = BASE_HEX_UPPER;
-	}
-	else
-	{
-		prefix = ft_get_prefix('x', num, 0, flags);
-		base = BASE_HEX_LOWER;
-	}
 	return (ft_put_number(num, base, prefix, flags));
 }
 
-int	ft_print_pointer_bonus(va_list *args, t_flag *flags)
+int	ft_print_pointer_bonus(va_list *args, t_flag *flags, char spec)
 {
 	void		*ptr;
 	uintmax_t	address;
@@ -91,6 +60,6 @@ int	ft_print_pointer_bonus(va_list *args, t_flag *flags)
 	if (!ptr)
 		return (ft_print_padded(PF_NULL_PTR, ft_strlen(PF_NULL_PTR), flags));
 	address = (uintmax_t)(uintptr_t)ptr;
-	prefix = ft_get_prefix('p', address, 0, flags);
+	prefix = ft_get_prefix(spec, address, 0, flags);
 	return (ft_put_number(address, BASE_HEX_LOWER, prefix, flags));
 }

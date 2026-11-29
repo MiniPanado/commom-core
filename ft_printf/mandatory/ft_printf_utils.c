@@ -12,6 +12,24 @@
 
 #include "ft_printf.h"
 
+int	ft_write_all(const char *buffer, size_t length)
+{
+	size_t	offset;
+	ssize_t	bytes_written;
+
+	if (length > INT_MAX)
+		return (-1);
+	offset = 0;
+	while (offset < length)
+	{
+		bytes_written = write(STDOUT_FILENO, buffer + offset, length - offset);
+		if (bytes_written <= 0)
+			return (-1);
+		offset += (size_t)bytes_written;
+	}
+	return ((int)length);
+}
+
 ssize_t	ft_put_ulong_base(uintmax_t nbr, const char *base)
 {
 	size_t	base_len;
@@ -28,7 +46,7 @@ ssize_t	ft_put_ulong_base(uintmax_t nbr, const char *base)
 		if (head_count < 0)
 			return (-1);
 	}
-	tail_count = write(STDOUT_FILENO, &base[nbr % base_len], 1);
+	tail_count = ft_write_all(&base[nbr % base_len], 1);
 	if (tail_count < 0)
 		return (-1);
 	return (head_count + tail_count);
@@ -44,7 +62,7 @@ ssize_t	ft_put_int(int nbr)
 	magnitude = nbr;
 	if (nbr < 0)
 	{
-		sign_count = write(STDOUT_FILENO, "-", 1);
+		sign_count = ft_write_all("-", 1);
 		if (sign_count < 0)
 			return (-1);
 		magnitude = -(long long)nbr;

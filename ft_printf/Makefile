@@ -47,6 +47,7 @@ BONUS_FILES += ft_printf_bonus.c
 BONUS_FILES += ft_printf_utils_bonus.c
 BONUS_FILES += ft_print_text_bonus.c
 BONUS_FILES += ft_print_num_bonus.c
+BONUS_FILES += ft_get_prefix_bonus.c
 BONUS_FILES += ft_print_num_utils_bonus.c
 BONUS_FILES += ft_parse_flags_bonus.c
 BONUS_FILES += ft_parse_flags_utils_bonus.c

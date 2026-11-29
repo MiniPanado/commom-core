@@ -12,25 +12,35 @@
 
 #include "ft_printf.h"
 
-static int	conversion(va_list *args, char c)
+static int	ft_dispatch(va_list *args, char spec)
 {
-	if (c == 'c')
-		return (ft_print_char(args));
-	if (c == 's')
-		return (ft_print_string(args));
-	if (c == 'p')
-		return (ft_print_pointer(args));
-	if (c == 'd' || c == 'i')
-		return (ft_print_int(args));
-	if (c == 'u')
-		return (ft_print_uint(args));
-	if (c == 'x')
-		return (ft_print_hex(args, 0));
-	if (c == 'X')
-		return (ft_print_hex(args, 1));
-	if (c == '%')
-		return (ft_print_percent(args));
+	const t_conv	convs[] = {
+	{'c', ft_print_char},
+	{'s', ft_print_string},
+	{'p', ft_print_pointer},
+	{'d', ft_print_int},
+	{'i', ft_print_int},
+	{'u', ft_print_uint},
+	{'x', ft_print_hex},
+	{'X', ft_print_hex},
+	{'%', ft_print_percent},
+	{0, NULL}};
+	size_t			i;
+
+	i = 0;
+	while (convs[i].spec)
+	{
+		if (convs[i].spec == spec)
+			return (convs[i].handler(args, spec));
+		i++;
+	}
 	return (-1);
+}
+
+static int	ft_print_conversion(va_list *args, const char **format)
+{
+	(*format)++;
+	return (ft_dispatch(args, **format));
 }
 
 int	ft_printf(const char *format, ...)
@@ -46,9 +56,9 @@ int	ft_printf(const char *format, ...)
 	while (*format)
 	{
 		if (*format == '%')
-			ret = conversion(&args, *(++format));
+			ret = ft_print_conversion(&args, &format);
 		else
-			ret = write(STDOUT_FILENO, format, 1);
+			ret = ft_write_all(format, 1);
 		if (ret < 0)
 		{
 			va_end(args);
