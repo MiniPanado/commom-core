@@ -29,17 +29,15 @@ make          # mandatory part -> libftprintf.a
 make bonus    # bonus part     -> libftprintf.a
 ```
 
-Both commands compile with `cc -Wall -Wextra -Werror` and create `libftprintf.a` at the root. Running `make` twice does not relink. `make bonus` always archives the library again, and it does not detect which part was built last, so run `make fclean` (or use `make re` / `make rebonus`) when switching between the mandatory and the bonus part.
+Both commands compile with `cc -Wall -Wextra -Werror` and create `libftprintf.a` at the root. Running the same command twice does not relink. Switching between `make` and `make bonus` rebuilds the library with the right set of objects.
 
 | Command | Description |
 | --- | --- |
 | `make` / `make all` | Builds the mandatory library. |
 | `make bonus` | Builds the library with the bonus sources. |
-| `make clean` | Removes the object files (`objs/` and libft's). |
+| `make clean` | Removes the object files (the project's and libft's). |
 | `make fclean` | `clean` plus `libftprintf.a` and `libft.a`. |
 | `make re` | `fclean`, then `all`. |
-| `make rebonus` | `fclean`, then `bonus`. |
-| `make info` | Prints the build configuration. |
 
 ### Usage
 
@@ -255,7 +253,7 @@ typedef struct s_flag
     └── ft_printf_utils_bonus.c       ft_write_all, padding and ft_strnlen
 ```
 
-The build writes its objects to `objs/mandatory/` and `objs/bonus/`, so the mandatory and bonus objects never mix.
+Each `.o` file is created next to its `.c` file, in `mandatory/` or `bonus/`. When the library is archived, the objects of the other part are removed, so switching between `make` and `make bonus` always rebuilds the library with the right set of objects.
 
 ## Testing
 

@@ -1,146 +1,61 @@
-# ─────────────────────────────────────────────
-# Project
-# ─────────────────────────────────────────────
+NAME			= libftprintf.a
+LIBFT			= libft/libft.a
 
-NAME                    = libftprintf.a
+CC				= cc
+CFLAGS			= -Wall -Wextra -Werror
+AR				= ar rcs
+RM				= rm -f
 
-CC                      = cc
-CFLAGS                  = -Wall -Wextra -Werror
+MANDATORY_SRCS	= mandatory/ft_printf.c mandatory/ft_printf_utils.c \
+				  mandatory/ft_print_text.c mandatory/ft_print_num.c
 
-AR                      = ar rcs
-CP                      = cp
-RM                      = rm -f
-RMDIR                   = rm -rf
-MKDIR                   = mkdir -p
+BONUS_SRCS		= bonus/ft_printf_bonus.c bonus/ft_printf_utils_bonus.c \
+				  bonus/ft_print_text_bonus.c bonus/ft_print_num_bonus.c \
+				  bonus/ft_get_prefix_bonus.c \
+				  bonus/ft_print_num_utils_bonus.c \
+				  bonus/ft_parse_flags_bonus.c \
+				  bonus/ft_parse_flags_utils_bonus.c
 
-LIBFT_DIR               = libft
-MANDATORY_DIR           = mandatory
-BONUS_DIR               = bonus
-OBJS_DIR                = objs
+MANDATORY_OBJS	= $(MANDATORY_SRCS:.c=.o)
+BONUS_OBJS		= $(BONUS_SRCS:.c=.o)
 
-LIBFT                   = $(LIBFT_DIR)/libft.a
-
-MANDATORY_HEADER        = $(MANDATORY_DIR)/ft_printf.h
-BONUS_HEADER            = $(BONUS_DIR)/ft_printf_bonus.h
-LIBFT_HEADER            = $(LIBFT_DIR)/libft.h
-
-# ─────────────────────────────────────────────
-# Source files
-# ─────────────────────────────────────────────
-
-MANDATORY_FILES :=
-MANDATORY_FILES += ft_printf.c
-MANDATORY_FILES += ft_printf_utils.c
-MANDATORY_FILES += ft_print_text.c
-MANDATORY_FILES += ft_print_num.c
-
-BONUS_FILES :=
-BONUS_FILES += ft_printf_bonus.c
-BONUS_FILES += ft_printf_utils_bonus.c
-BONUS_FILES += ft_print_text_bonus.c
-BONUS_FILES += ft_print_num_bonus.c
-BONUS_FILES += ft_get_prefix_bonus.c
-BONUS_FILES += ft_print_num_utils_bonus.c
-BONUS_FILES += ft_parse_flags_bonus.c
-BONUS_FILES += ft_parse_flags_utils_bonus.c
-
-# ─────────────────────────────────────────────
-# Objects
-# ─────────────────────────────────────────────
-
-MANDATORY_OBJS = $(addprefix $(OBJS_DIR)/$(MANDATORY_DIR)/, \
-	$(MANDATORY_FILES:.c=.o))
-
-BONUS_OBJS = $(addprefix $(OBJS_DIR)/$(BONUS_DIR)/, \
-	$(BONUS_FILES:.c=.o))
-
-INCLUDES = -I$(LIBFT_DIR)
-
-# ─────────────────────────────────────────────
-# Build mode
-#   mandatory (default): make / make all
-#   bonus:               make bonus
-# When the library is archived, the objects of the other mode are removed.
-# That forces a rebuild when switching mode, and nothing else relinks.
-# ─────────────────────────────────────────────
-
-MODE ?= mandatory
-
-ifeq ($(MODE),bonus)
-OBJS       = $(BONUS_OBJS)
-OTHER_OBJS = $(MANDATORY_OBJS)
+# make bonus runs make again with WITH_BONUS set.
+# The objects of the other part are deleted, so switching always rebuilds.
+ifdef WITH_BONUS
+OBJS			= $(BONUS_OBJS)
+OTHER_OBJS		= $(MANDATORY_OBJS)
 else
-OBJS       = $(MANDATORY_OBJS)
-OTHER_OBJS = $(BONUS_OBJS)
+OBJS			= $(MANDATORY_OBJS)
+OTHER_OBJS		= $(BONUS_OBJS)
 endif
-
-# ─────────────────────────────────────────────
-# Main
-# ─────────────────────────────────────────────
 
 all: $(NAME)
 
 bonus:
-	@$(MAKE) --no-print-directory MODE=bonus all
+	$(MAKE) WITH_BONUS=1 all
 
 $(NAME): $(LIBFT) $(OBJS)
-	$(CP) $(LIBFT) $(NAME)
-	$(AR) $(NAME) $(OBJS)
+	cp $(LIBFT) $@
+	$(AR) $@ $(OBJS)
 	$(RM) $(OTHER_OBJS)
-	@echo "$(MODE) $(NAME) built successfully!"
 
-# ─────────────────────────────────────────────
-# Libft (libft's own Makefile decides if it has to rebuild)
-# ─────────────────────────────────────────────
-
+# FORCE runs libft's Makefile every time, so libft changes are noticed.
 $(LIBFT): FORCE
-	@$(MAKE) --no-print-directory -C $(LIBFT_DIR)
+	$(MAKE) -C libft
 
-# ─────────────────────────────────────────────
-# Compilation
-# ─────────────────────────────────────────────
-
-$(OBJS_DIR)/$(MANDATORY_DIR)/%.o: $(MANDATORY_DIR)/%.c \
-	$(MANDATORY_HEADER) $(LIBFT_HEADER)
-	$(MKDIR) $(dir $@)
-	$(CC) $(CFLAGS) $(INCLUDES) -I$(MANDATORY_DIR) -c $< -o $@
-
-$(OBJS_DIR)/$(BONUS_DIR)/%.o: $(BONUS_DIR)/%.c \
-	$(BONUS_HEADER) $(LIBFT_HEADER)
-	$(MKDIR) $(dir $@)
-	$(CC) $(CFLAGS) $(INCLUDES) -I$(BONUS_DIR) -c $< -o $@
-
-# ─────────────────────────────────────────────
-# Cleaning
-# ─────────────────────────────────────────────
+%.o: %.c mandatory/ft_printf.h bonus/ft_printf_bonus.h libft/libft.h
+	$(CC) $(CFLAGS) -Ilibft -I$(<D) -c $< -o $@
 
 clean:
-	$(MAKE) -C $(LIBFT_DIR) clean
-	$(RMDIR) $(OBJS_DIR)
+	$(MAKE) -C libft clean
+	$(RM) $(MANDATORY_OBJS) $(BONUS_OBJS)
 
 fclean: clean
-	$(MAKE) -C $(LIBFT_DIR) fclean
+	$(MAKE) -C libft fclean
 	$(RM) $(NAME)
 
-re: fclean
-	$(MAKE) all
-
-rebonus: fclean
-	$(MAKE) bonus
-
-# ─────────────────────────────────────────────
-# Information
-# ─────────────────────────────────────────────
-
-info:
-	@echo "Library:           $(NAME)"
-	@echo "Compiler:          $(CC)"
-	@echo "Flags:             $(CFLAGS)"
-	@echo "Mandatory files:   $(words $(MANDATORY_FILES))"
-	@echo "Bonus files:       $(words $(BONUS_FILES))"
-	@echo "Libft directory:   $(LIBFT_DIR)"
-	@echo "Objects directory: $(OBJS_DIR)"
+re: fclean all
 
 FORCE:
 
-.PHONY: all bonus clean fclean re rebonus info FORCE
+.PHONY: all bonus clean fclean re FORCE
