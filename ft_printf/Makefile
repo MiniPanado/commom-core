@@ -1,3 +1,6 @@
+# ─────────────────────────────────────────────
+# Project
+# ─────────────────────────────────────────────
 
 NAME                    = libftprintf.a
 
@@ -54,27 +57,44 @@ BONUS_OBJS = $(addprefix $(OBJS_DIR)/$(BONUS_DIR)/, \
 INCLUDES = -I$(LIBFT_DIR)
 
 # ─────────────────────────────────────────────
+# Build mode
+#   mandatory (default): make / make all
+#   bonus:               make bonus
+# When the library is archived, the objects of the other mode are removed.
+# That forces a rebuild when switching mode, and nothing else relinks.
+# ─────────────────────────────────────────────
+
+MODE ?= mandatory
+
+ifeq ($(MODE),bonus)
+OBJS       = $(BONUS_OBJS)
+OTHER_OBJS = $(MANDATORY_OBJS)
+else
+OBJS       = $(MANDATORY_OBJS)
+OTHER_OBJS = $(BONUS_OBJS)
+endif
+
+# ─────────────────────────────────────────────
 # Main
 # ─────────────────────────────────────────────
 
 all: $(NAME)
 
-$(NAME): $(LIBFT) $(MANDATORY_OBJS)
-	$(CP) $(LIBFT) $(NAME)
-	$(AR) $(NAME) $(MANDATORY_OBJS)
-	@echo "Mandatory $(NAME) built successfully!"
+bonus:
+	@$(MAKE) --no-print-directory MODE=bonus all
 
-bonus: $(LIBFT) $(BONUS_OBJS)
+$(NAME): $(LIBFT) $(OBJS)
 	$(CP) $(LIBFT) $(NAME)
-	$(AR) $(NAME) $(BONUS_OBJS)
-	@echo "Bonus $(NAME) built successfully!"
+	$(AR) $(NAME) $(OBJS)
+	$(RM) $(OTHER_OBJS)
+	@echo "$(MODE) $(NAME) built successfully!"
 
 # ─────────────────────────────────────────────
-# Libft
+# Libft (libft's own Makefile decides if it has to rebuild)
 # ─────────────────────────────────────────────
 
-$(LIBFT):
-	$(MAKE) -C $(LIBFT_DIR)
+$(LIBFT): FORCE
+	@$(MAKE) --no-print-directory -C $(LIBFT_DIR)
 
 # ─────────────────────────────────────────────
 # Compilation
@@ -121,4 +141,6 @@ info:
 	@echo "Libft directory:   $(LIBFT_DIR)"
 	@echo "Objects directory: $(OBJS_DIR)"
 
-.PHONY: all bonus clean fclean re rebonus info
+FORCE:
+
+.PHONY: all bonus clean fclean re rebonus info FORCE
