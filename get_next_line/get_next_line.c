@@ -6,7 +6,7 @@
 /*   By: lucerque <lucerque@student.42lisboa.com>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/05 03:14:14 by lucerque          #+#    #+#             */
-/*   Updated: 2026/12/05 04:22:23 by lucerque         ###   ########.fr       */
+/*   Updated: 2026/12/09 23:54:37 by lucerque         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,17 +16,9 @@ char	*get_next_line(int fd)
 {
 	static t_buf	buffer;
 
-	if (fd < 0 || fd > MAX_FD)
-	{
+	if (fd < FD_MIN || fd > FD_MAX)
 		return (NULL);
-	}
-	return (read_line(fd, buffer));
-}
-
-
-#include <stdio.h>
-
-int	main(void)
-{
-	printf("%s\n", get_next_line(0));
+	if (BUFFER_SIZE <= 0)
+		return (NULL);
+	return (line_read(fd, &buffer));
 }

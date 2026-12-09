@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ft_print_num.c                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: lucerque <lucerque@student.42lisboa.com    +#+  +:+       +#+        */
+/*   By: lucerque <lucerque@student.42lisboa.com>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/14 05:34:43 by lucerque          #+#    #+#             */
-/*   Updated: 2026/11/27 18:00:54 by lucerque         ###   ########.fr       */
+/*   Created: 2026/11/29 18:35:36 by lucerque          #+#    #+#             */
+/*   Updated: 2026/11/29 18:35:40 by lucerque         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
